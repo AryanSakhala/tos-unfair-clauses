@@ -1,0 +1,54 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[transformers] [1mRobertaForSequenceClassification LOAD REPORT[0m from: distilroberta-base
+Key                         | Status     | 
+----------------------------+------------+-
+roberta.pooler.dense.weight | UNEXPECTED | 
+lm_head.dense.weight        | UNEXPECTED | 
+lm_head.dense.bias          | UNEXPECTED | 
+lm_head.bias                | UNEXPECTED | 
+lm_head.layer_norm.bias     | UNEXPECTED | 
+lm_head.layer_norm.weight   | UNEXPECTED | 
+roberta.pooler.dense.bias   | UNEXPECTED | 
+classifier.dense.bias       | MISSING    | 
+classifier.out_proj.weight  | MISSING    | 
+classifier.dense.weight     | MISSING    | 
+classifier.out_proj.bias    | MISSING    | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+- MISSING:	those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+pos_weight: [28.0, 30.0, 30.0, 30.0, 30.0, 30.0, 30.0, 30.0]
+  ep1 step 0 loss 0.7227  (2s)
+  ep1 step 50 loss 0.9805  (164s)
+  ep1 step 100 loss 0.4751  (328s)
+  ep1 step 150 loss 0.5733  (505s)
+  ep1 step 200 loss 0.4525  (664s)
+  ep1 step 250 loss 0.9208  (831s)
+  ep1 step 300 loss 0.3826  (1011s)
+{"epoch": 1, "train_loss_running": 0.5896567658903454, "train_loss": 0.241808220744133, "dev_loss": 0.2851102650165558, "train_strict_macro_f1": 0.5699162635177564, "dev_strict_macro_f1": 0.48915319090377996, "train_strict_micro_f1": 0.5611313868613139, "dev_strict_micro_f1": 0.47686832740213525, "elapsed_s": 1365.11173081398}
+  ep2 step 0 loss 0.0976  (1370s)
+  ep2 step 50 loss 0.2151  (1541s)
+  ep2 step 100 loss 0.1235  (1710s)
+  ep2 step 150 loss 0.0850  (1884s)
+  ep2 step 200 loss 0.7005  (2051s)
+  ep2 step 250 loss 0.3582  (2216s)
+  ep2 step 300 loss 1.0216  (2389s)
+{"epoch": 2, "train_loss_running": 0.27058389612791167, "train_loss": 0.13236041367053986, "dev_loss": 0.18691648542881012, "train_strict_macro_f1": 0.6374148283853232, "dev_strict_macro_f1": 0.5378052611798307, "train_strict_micro_f1": 0.6475170399221032, "dev_strict_micro_f1": 0.5380952380952381, "elapsed_s": 2739.124995470047}
+  ep3 step 0 loss 0.1898  (2742s)
+  ep3 step 50 loss 0.1695  (2912s)
+  ep3 step 100 loss 0.1927  (3100s)
+  ep3 step 150 loss 0.0734  (3288s)
+  ep3 step 200 loss 0.0669  (3455s)
+  ep3 step 250 loss 0.1299  (3624s)
+  ep3 step 300 loss 0.0834  (3798s)
+{"epoch": 3, "train_loss_running": 0.17033052127108494, "train_loss": 0.08863672614097595, "dev_loss": 0.1897563487291336, "train_strict_macro_f1": 0.7480117297252746, "dev_strict_macro_f1": 0.6063616427432217, "train_strict_micro_f1": 0.7575083426028921, "dev_strict_micro_f1": 0.6063100137174211, "elapsed_s": 4165.70410990715}
+  ep4 step 0 loss 0.1908  (4168s)
+  ep4 step 50 loss 0.0090  (4336s)
+  ep4 step 100 loss 0.0238  (4502s)
+  ep4 step 150 loss 0.0155  (4665s)
+  ep4 step 200 loss 0.0081  (4841s)
+  ep4 step 250 loss 0.0362  (5014s)
+  ep4 step 300 loss 0.0418  (5171s)
+{"epoch": 4, "train_loss_running": 0.11692595357247601, "train_loss": 0.0749826580286026, "dev_loss": 0.20435114204883575, "train_strict_macro_f1": 0.8233549764613468, "dev_strict_macro_f1": 0.6505234728780847, "train_strict_micro_f1": 0.8269581056466302, "dev_strict_micro_f1": 0.6574923547400612, "elapsed_s": 5537.180508375168}
+best epoch 4 (dev strict macro-F1 0.6505); total 5537s
+saved C:\Users\Admin\tos-unfair-clauses\models\distilroberta

@@ -1,0 +1,77 @@
+{
+  "model": "distilroberta-base",
+  "args": {
+    "model": "distilroberta",
+    "epochs": 4,
+    "bs": 16,
+    "lr": 3e-05,
+    "max_len": 128,
+    "pos_weight_cap": 30.0,
+    "seed": 42,
+    "limit": 0,
+    "threads": 0,
+    "tag": ""
+  },
+  "best_epoch": 4,
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss_running": 0.5896567658903454,
+      "train_loss": 0.241808220744133,
+      "dev_loss": 0.2851102650165558,
+      "train_strict_macro_f1": 0.5699162635177564,
+      "dev_strict_macro_f1": 0.48915319090377996,
+      "train_strict_micro_f1": 0.5611313868613139,
+      "dev_strict_micro_f1": 0.47686832740213525,
+      "elapsed_s": 1365.11173081398,
+      "best": true
+    },
+    {
+      "epoch": 2,
+      "train_loss_running": 0.27058389612791167,
+      "train_loss": 0.13236041367053986,
+      "dev_loss": 0.18691648542881012,
+      "train_strict_macro_f1": 0.6374148283853232,
+      "dev_strict_macro_f1": 0.5378052611798307,
+      "train_strict_micro_f1": 0.6475170399221032,
+      "dev_strict_micro_f1": 0.5380952380952381,
+      "elapsed_s": 2739.124995470047,
+      "best": true
+    },
+    {
+      "epoch": 3,
+      "train_loss_running": 0.17033052127108494,
+      "train_loss": 0.08863672614097595,
+      "dev_loss": 0.1897563487291336,
+      "train_strict_macro_f1": 0.7480117297252746,
+      "dev_strict_macro_f1": 0.6063616427432217,
+      "train_strict_micro_f1": 0.7575083426028921,
+      "dev_strict_micro_f1": 0.6063100137174211,
+      "elapsed_s": 4165.70410990715,
+      "best": true
+    },
+    {
+      "epoch": 4,
+      "train_loss_running": 0.11692595357247601,
+      "train_loss": 0.0749826580286026,
+      "dev_loss": 0.20435114204883575,
+      "train_strict_macro_f1": 0.8233549764613468,
+      "dev_strict_macro_f1": 0.6505234728780847,
+      "train_strict_micro_f1": 0.8269581056466302,
+      "dev_strict_micro_f1": 0.6574923547400612,
+      "elapsed_s": 5537.180508375168,
+      "best": true
+    }
+  ],
+  "thresholds": [
+    0.9000000000000001,
+    0.9500000000000001,
+    0.8,
+    0.9500000000000001,
+    0.9500000000000001,
+    0.5,
+    0.8,
+    0.9500000000000001
+  ],
+  "train_seconds": 5789.116567373276
+}

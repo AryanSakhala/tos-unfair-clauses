@@ -1,0 +1,14 @@
+services:
+  tos:
+    build: .
+    image: tos-unfair:cpu
+    command: ["demo"]   # eval | predict --file /app/data/... | all (retrain) | quick
+    volumes:
+      - ./results:/app/results          # reports written here
+      - ./data/tos2026:/app/data/tos2026 # your ToS texts / annotations
+      - hf-cache:/cache/hf               # UNFAIR-ToS dataset cache (eval/all)
+    deploy:
+      resources:
+        limits: { memory: 8g }
+volumes:
+  hf-cache:

@@ -1,0 +1,4 @@
+service,url,accessed_on,notes
+openai_chatgpt,https://openai.com/policies/row-terms-of-use/,2026-11-29,fetched once for pilot; re-verify manually
+tiktok,https://www.tiktok.com/legal/page/us/terms-of-service/en,2026-11-29,fetched once for pilot; re-verify manually
+anthropic_claude,https://www.anthropic.com/legal/consumer-terms,2026-11-29,fetched once for pilot; re-verify manually

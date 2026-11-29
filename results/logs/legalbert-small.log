@@ -1,0 +1,63 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[transformers] You passed `num_labels=8` which is incompatible to the `id2label` map of length `2`.
+[transformers] [1mBertForSequenceClassification LOAD REPORT[0m from: nlpaueb/legal-bert-small-uncased
+Key                                        | Status     | 
+-------------------------------------------+------------+-
+cls.predictions.transform.LayerNorm.weight | UNEXPECTED | 
+cls.predictions.decoder.bias               | UNEXPECTED | 
+cls.seq_relationship.weight                | UNEXPECTED | 
+cls.predictions.decoder.weight             | UNEXPECTED | 
+cls.predictions.transform.dense.weight     | UNEXPECTED | 
+cls.seq_relationship.bias                  | UNEXPECTED | 
+cls.predictions.transform.dense.bias       | UNEXPECTED | 
+cls.predictions.transform.LayerNorm.bias   | UNEXPECTED | 
+cls.predictions.bias                       | UNEXPECTED | 
+classifier.weight                          | MISSING    | 
+classifier.bias                            | MISSING    | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+- MISSING:	those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+pos_weight: [28.0, 30.0, 30.0, 30.0, 30.0, 30.0, 30.0, 30.0]
+  ep1 step 0 loss 0.6948  (1s)
+  ep1 step 50 loss 0.9240  (96s)
+  ep1 step 100 loss 0.5181  (197s)
+  ep1 step 150 loss 0.4195  (302s)
+  ep1 step 200 loss 0.5613  (392s)
+  ep1 step 250 loss 0.5516  (492s)
+  ep1 step 300 loss 0.3528  (599s)
+{"epoch": 1, "train_loss_running": 0.6040093776463085, "train_loss": 0.27441295981407166, "dev_loss": 0.30446216464042664, "train_strict_macro_f1": 0.4972303191205164, "dev_strict_macro_f1": 0.4388545451078626, "train_strict_micro_f1": 0.5098543273350471, "dev_strict_micro_f1": 0.44493392070484583, "elapsed_s": 814.5458645820618}
+  ep2 step 0 loss 0.0962  (818s)
+  ep2 step 50 loss 0.1960  (936s)
+  ep2 step 100 loss 0.1120  (1054s)
+  ep2 step 150 loss 0.0817  (1173s)
+  ep2 step 200 loss 0.9234  (1292s)
+  ep2 step 250 loss 0.1782  (1407s)
+  ep2 step 300 loss 0.8861  (1507s)
+{"epoch": 2, "train_loss_running": 0.286468658827762, "train_loss": 0.14198912680149078, "dev_loss": 0.21050991117954254, "train_strict_macro_f1": 0.6106598580812345, "dev_strict_macro_f1": 0.48584047048829426, "train_strict_micro_f1": 0.6231343283582089, "dev_strict_micro_f1": 0.49713631156930127, "elapsed_s": 1703.7436656951904}
+  ep3 step 0 loss 0.1799  (1705s)
+  ep3 step 50 loss 0.1340  (1794s)
+  ep3 step 100 loss 0.0724  (1886s)
+  ep3 step 150 loss 0.0763  (1972s)
+  ep3 step 200 loss 0.0744  (2059s)
+  ep3 step 250 loss 0.1102  (2150s)
+  ep3 step 300 loss 0.0565  (2241s)
+{"epoch": 3, "train_loss_running": 0.17933496249828898, "train_loss": 0.08683265745639801, "dev_loss": 0.20219667255878448, "train_strict_macro_f1": 0.6890082744439785, "dev_strict_macro_f1": 0.5070131201465398, "train_strict_micro_f1": 0.7006629270780215, "dev_strict_micro_f1": 0.5123384253819037, "elapsed_s": 2436.523847103119}
+  ep4 step 0 loss 0.1351  (2438s)
+  ep4 step 50 loss 0.0089  (2524s)
+  ep4 step 100 loss 0.0435  (2611s)
+  ep4 step 150 loss 0.0205  (2697s)
+  ep4 step 200 loss 0.0080  (2789s)
+  ep4 step 250 loss 0.0395  (2880s)
+  ep4 step 300 loss 0.0314  (2961s)
+{"epoch": 4, "train_loss_running": 0.10581078355313639, "train_loss": 0.05686584860086441, "dev_loss": 0.24748311936855316, "train_strict_macro_f1": 0.8426167775772364, "dev_strict_macro_f1": 0.6157646091686473, "train_strict_micro_f1": 0.8499693815064299, "dev_strict_micro_f1": 0.6351145038167939, "elapsed_s": 3155.1462440490723}
+  ep5 step 0 loss 0.0168  (3156s)
+  ep5 step 50 loss 0.0445  (3243s)
+  ep5 step 100 loss 0.0070  (3329s)
+  ep5 step 150 loss 0.0060  (3423s)
+  ep5 step 200 loss 0.0070  (3513s)
+  ep5 step 250 loss 0.0134  (3605s)
+  ep5 step 300 loss 0.0400  (3691s)
+{"epoch": 5, "train_loss_running": 0.07525874397345964, "train_loss": 0.0481870137155056, "dev_loss": 0.2642133831977844, "train_strict_macro_f1": 0.893476146867334, "dev_strict_macro_f1": 0.6624686152566285, "train_strict_micro_f1": 0.8888888888888888, "dev_strict_micro_f1": 0.660347551342812, "elapsed_s": 3880.3683354854584}
+best epoch 5 (dev strict macro-F1 0.6625); total 3880s
+saved C:\Users\Admin\tos-unfair-clauses\models\legalbert-small

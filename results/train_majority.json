@@ -1,0 +1,14 @@
+{
+  "model": "majority",
+  "train_seconds": 0.0,
+  "thresholds": [
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5
+  ]
+}

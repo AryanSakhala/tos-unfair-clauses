@@ -1,0 +1,70 @@
+{
+  "distilroberta \u00b7 raw input": {
+    "arbitration / class-action / jury waiver": [
+      27,
+      1,
+      2
+    ],
+    "AI-output accuracy / 'as is' disclaimer": [
+      13,
+      0,
+      1
+    ],
+    "training models on user content": [
+      3,
+      0,
+      0
+    ]
+  },
+  "distilroberta \u00b7 normalised input": {
+    "arbitration / class-action / jury waiver": [
+      27,
+      1,
+      2
+    ],
+    "AI-output accuracy / 'as is' disclaimer": [
+      13,
+      0,
+      1
+    ],
+    "training models on user content": [
+      3,
+      0,
+      0
+    ]
+  },
+  "legalbert-small \u00b7 raw input": {
+    "arbitration / class-action / jury waiver": [
+      27,
+      1,
+      2
+    ],
+    "AI-output accuracy / 'as is' disclaimer": [
+      13,
+      0,
+      0
+    ],
+    "training models on user content": [
+      3,
+      0,
+      0
+    ]
+  },
+  "legalbert-small \u00b7 normalised input": {
+    "arbitration / class-action / jury waiver": [
+      27,
+      1,
+      2
+    ],
+    "AI-output accuracy / 'as is' disclaimer": [
+      13,
+      0,
+      0
+    ],
+    "training models on user content": [
+      3,
+      0,
+      0
+    ]
+  }
+}

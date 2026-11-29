@@ -1,0 +1,556 @@
+{
+  "majority": {
+    "test": {
+      "exact_match_acc": 0.8929682638456752,
+      "strict_micro_f1": 0.0,
+      "strict_macro_f1": 0.0,
+      "lexglue_micro_f1": 0.88909541511772,
+      "lexglue_macro_f1": 0.10482869457228432,
+      "binary_f1": 0.0,
+      "binary_precision": 0.0,
+      "binary_recall": 0.0,
+      "per_label_f1": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "per_label_support": [
+        38,
+        38,
+        38,
+        13,
+        23,
+        13,
+        16,
+        7
+      ]
+    },
+    "test_strict_macro_ci": [
+      0.0,
+      0.0
+    ],
+    "test_binary_ci": [
+      0.0,
+      0.0
+    ]
+  },
+  "keyword": {
+    "test": {
+      "exact_match_acc": 0.7510889856876167,
+      "strict_micro_f1": 0.3774104683195592,
+      "strict_macro_f1": 0.41548584155248675,
+      "lexglue_micro_f1": 0.7572463768115942,
+      "lexglue_macro_f1": 0.46530768626097124,
+      "binary_f1": 0.4394904458598726,
+      "binary_precision": 0.3026315789473684,
+      "binary_recall": 0.8023255813953488,
+      "per_label_f1": [
+        0.42105263157894735,
+        0.48695652173913045,
+        0.49019607843137253,
+        0.3055555555555556,
+        0.45614035087719296,
+        0.5333333333333333,
+        0.5490196078431373,
+        0.08163265306122448
+      ],
+      "per_label_support": [
+        38,
+        38,
+        38,
+        13,
+        23,
+        13,
+        16,
+        7
+      ]
+    },
+    "test_strict_macro_ci": [
+      0.348636602925419,
+      0.46130833956998596
+    ],
+    "test_binary_ci": [
+      0.38650873915325945,
+      0.48375686813186813
+    ]
+  },
+  "tfidf-svm": {
+    "test": {
+      "exact_match_acc": 0.9439950217797137,
+      "strict_micro_f1": 0.7349081364829396,
+      "strict_macro_f1": 0.746969030246235,
+      "lexglue_micro_f1": 0.948339483394834,
+      "lexglue_macro_f1": 0.772490602836624,
+      "binary_f1": 0.8046647230320699,
+      "binary_precision": 0.8070175438596491,
+      "binary_recall": 0.8023255813953488,
+      "per_label_f1": [
+        0.7532467532467533,
+        0.6956521739130435,
+        0.6865671641791045,
+        0.6666666666666666,
+        0.8181818181818182,
+        0.8275862068965517,
+        0.7586206896551724,
+        0.7692307692307693
+      ],
+      "per_label_support": [
+        38,
+        38,
+        38,
+        13,
+        23,
+        13,
+        16,
+        7
+      ]
+    },
+    "test_strict_macro_ci": [
+      0.6737072578767958,
+      0.7975007181948602
+    ],
+    "test_binary_ci": [
+      0.752624959428757,
+      0.8460549645390071
+    ]
+  },
+  "tfidf-mlp": {
+    "test": {
+      "exact_match_acc": 0.9290603609209708,
+      "strict_micro_f1": 0.608433734939759,
+      "strict_macro_f1": 0.5787494974983691,
+      "lexglue_micro_f1": 0.930960417305922,
+      "lexglue_macro_f1": 0.6219488377717729,
+      "binary_f1": 0.6689895470383276,
+      "binary_precision": 0.8347826086956521,
+      "binary_recall": 0.5581395348837209,
+      "per_label_f1": [
+        0.6865671641791045,
+        0.59375,
+        0.5161290322580645,
+        0.5714285714285714,
+        0.5454545454545454,
+        0.8,
+        0.6666666666666666,
+        0.25
+      ],
+      "per_label_support": [
+        38,
+        38,
+        38,
+        13,
+        23,
+        13,
+        16,
+        7
+      ]
+    },
+    "test_strict_macro_ci": [
+      0.5010332095221525,
+      0.6515022058514495
+    ],
+    "test_binary_ci": [
+      0.5992190935419794,
+      0.7240903718711746
+    ]
+  },
+  "legalbert-small": {
+    "test": {
+      "exact_match_acc": 0.9527069072806472,
+      "strict_micro_f1": 0.7713498622589532,
+      "strict_macro_f1": 0.7901508069045382,
+      "lexglue_micro_f1": 0.9558232931726908,
+      "lexglue_macro_f1": 0.8111477365015519,
+      "binary_f1": 0.8235294117647058,
+      "binary_precision": 0.8333333333333334,
+      "binary_recall": 0.813953488372093,
+      "per_label_f1": [
+        0.717948717948718,
+        0.75,
+        0.7164179104477612,
+        0.6,
+        0.8571428571428571,
+        0.96,
+        0.9696969696969697,
+        0.75
+      ],
+      "per_label_support": [
+        38,
+        38,
+        38,
+        13,
+        23,
+        13,
+        16,
+        7
+      ]
+    },
+    "test_strict_macro_ci": [
+      0.7243315843030023,
+      0.8351993814420663
+    ],
+    "test_binary_ci": [
+      0.771047668936616,
+      0.8644168057030183
+    ],
+    "overfit": {
+      "final_train_macro": 0.893476146867334,
+      "final_dev_macro": 0.6624686152566285,
+      "min_dev_loss_epoch": 3
+    },
+    "errors": [
+      {
+        "label": "LTD",
+        "support": 38,
+        "predicted +": 40,
+        "TP": 28,
+        "FP": 12,
+        "FN": 10,
+        "FP containing label keyword": 11,
+        "FP that are fully fair sentences": 12
+      },
+      {
+        "label": "TER",
+        "support": 38,
+        "predicted +": 34,
+        "TP": 27,
+        "FP": 7,
+        "FN": 11,
+        "FP containing label keyword": 7,
+        "FP that are fully fair sentences": 5
+      },
+      {
+        "label": "CH",
+        "support": 38,
+        "predicted +": 29,
+        "TP": 24,
+        "FP": 5,
+        "FN": 14,
+        "FP containing label keyword": 3,
+        "FP that are fully fair sentences": 2
+      },
+      {
+        "label": "CR",
+        "support": 13,
+        "predicted +": 17,
+        "TP": 9,
+        "FP": 8,
+        "FN": 4,
+        "FP containing label keyword": 6,
+        "FP that are fully fair sentences": 4
+      },
+      {
+        "label": "USE",
+        "support": 23,
+        "predicted +": 19,
+        "TP": 18,
+        "FP": 1,
+        "FN": 5,
+        "FP containing label keyword": 0,
+        "FP that are fully fair sentences": 1
+      },
+      {
+        "label": "LAW",
+        "support": 13,
+        "predicted +": 12,
+        "TP": 12,
+        "FP": 0,
+        "FN": 1,
+        "FP containing label keyword": 0,
+        "FP that are fully fair sentences": 0
+      },
+      {
+        "label": "J",
+        "support": 16,
+        "predicted +": 17,
+        "TP": 16,
+        "FP": 1,
+        "FN": 0,
+        "FP containing label keyword": 1,
+        "FP that are fully fair sentences": 1
+      },
+      {
+        "label": "A",
+        "support": 7,
+        "predicted +": 9,
+        "TP": 6,
+        "FP": 3,
+        "FN": 1,
+        "FP containing label keyword": 2,
+        "FP that are fully fair sentences": 3
+      }
+    ]
+  },
+  "distilroberta": {
+    "test": {
+      "exact_match_acc": 0.9533291848164281,
+      "strict_micro_f1": 0.7872340425531915,
+      "strict_macro_f1": 0.8053362293554281,
+      "lexglue_micro_f1": 0.9577029947514665,
+      "lexglue_macro_f1": 0.8247534054083412,
+      "binary_f1": 0.8376068376068376,
+      "binary_precision": 0.8212290502793296,
+      "binary_recall": 0.8546511627906976,
+      "per_label_f1": [
+        0.7160493827160493,
+        0.7887323943661971,
+        0.7733333333333333,
+        0.8148148148148148,
+        0.8372093023255814,
+        0.9230769230769231,
+        0.7894736842105263,
+        0.8
+      ],
+      "per_label_support": [
+        38,
+        38,
+        38,
+        13,
+        23,
+        13,
+        16,
+        7
+      ]
+    },
+    "test_strict_macro_ci": [
+      0.7482435557357728,
+      0.8542661490602348
+    ],
+    "test_binary_ci": [
+      0.7887313432835821,
+      0.8792106824925816
+    ],
+    "overfit": {
+      "final_train_macro": 0.8233549764613468,
+      "final_dev_macro": 0.6505234728780847,
+      "min_dev_loss_epoch": 2
+    }
+  },
+  "_leakage": {
+    "exact_dup_frac": 0.023646546359676415,
+    "near_dup_frac": 0.10640945861854387,
+    "near_dup_frac_unfair": 0.06976744186046512,
+    "near_dup_frac_fair": 0.110801393728223
+  },
+  "_leakage_split": [
+    {
+      "model": "majority",
+      "subset": "near-dup of train",
+      "n": 171,
+      "n unfair": 12,
+      "binary F1": 0.0,
+      "strict \u00b5F1": 0.0,
+      "strict mF1": 0.0
+    },
+    {
+      "model": "majority",
+      "subset": "unseen",
+      "n": 1436,
+      "n unfair": 160,
+      "binary F1": 0.0,
+      "strict \u00b5F1": 0.0,
+      "strict mF1": 0.0
+    },
+    {
+      "model": "keyword",
+      "subset": "near-dup of train",
+      "n": 171,
+      "n unfair": 12,
+      "binary F1": 0.24096385542168675,
+      "strict \u00b5F1": 0.16666666666666666,
+      "strict mF1": 0.2358796296296296
+    },
+    {
+      "model": "keyword",
+      "subset": "unseen",
+      "n": 1436,
+      "n unfair": 160,
+      "binary F1": 0.46972477064220186,
+      "strict \u00b5F1": 0.4095238095238095,
+      "strict mF1": 0.43355181191212905
+    },
+    {
+      "model": "tfidf-svm",
+      "subset": "near-dup of train",
+      "n": 171,
+      "n unfair": 12,
+      "binary F1": 0.7407407407407407,
+      "strict \u00b5F1": 0.6428571428571429,
+      "strict mF1": 0.5422619047619047
+    },
+    {
+      "model": "tfidf-svm",
+      "subset": "unseen",
+      "n": 1436,
+      "n unfair": 160,
+      "binary F1": 0.810126582278481,
+      "strict \u00b5F1": 0.7422096317280453,
+      "strict mF1": 0.7521446624894901
+    },
+    {
+      "model": "tfidf-mlp",
+      "subset": "near-dup of train",
+      "n": 171,
+      "n unfair": 12,
+      "binary F1": 0.7272727272727273,
+      "strict \u00b5F1": 0.6086956521739131,
+      "strict mF1": 0.5505952380952381
+    },
+    {
+      "model": "tfidf-mlp",
+      "subset": "unseen",
+      "n": 1436,
+      "n unfair": 160,
+      "binary F1": 0.6641509433962264,
+      "strict \u00b5F1": 0.6084142394822006,
+      "strict mF1": 0.5481986383057755
+    },
+    {
+      "model": "legalbert-small",
+      "subset": "near-dup of train",
+      "n": 171,
+      "n unfair": 12,
+      "binary F1": 0.782608695652174,
+      "strict \u00b5F1": 0.6666666666666666,
+      "strict mF1": 0.5714285714285714
+    },
+    {
+      "model": "legalbert-small",
+      "subset": "unseen",
+      "n": 1436,
+      "n unfair": 160,
+      "binary F1": 0.8264984227129337,
+      "strict \u00b5F1": 0.7787610619469026,
+      "strict mF1": 0.7911204018300118
+    },
+    {
+      "model": "distilroberta",
+      "subset": "near-dup of train",
+      "n": 171,
+      "n unfair": 12,
+      "binary F1": 0.782608695652174,
+      "strict \u00b5F1": 0.6666666666666666,
+      "strict mF1": 0.5505952380952381
+    },
+    {
+      "model": "distilroberta",
+      "subset": "unseen",
+      "n": 1436,
+      "n unfair": 160,
+      "binary F1": 0.8414634146341463,
+      "strict \u00b5F1": 0.7954545454545454,
+      "strict mF1": 0.8047725301401771
+    }
+  ],
+  "_probes": [
+    {
+      "model": "majority",
+      "canonical_unfair (n=8)": 0.0,
+      "paraphrase_unfair (n=8)": 0.0,
+      "negation_fair (n=8)": 1.0,
+      "keyword_trap_fair (n=8)": 1.0,
+      "modern_ai (n=6)": 0.16666666666666666,
+      "fair_plain (n=4)": 1.0,
+      "binary acc (all)": 0.5
+    },
+    {
+      "model": "keyword",
+      "canonical_unfair (n=8)": 0.875,
+      "paraphrase_unfair (n=8)": 0.0,
+      "negation_fair (n=8)": 0.75,
+      "keyword_trap_fair (n=8)": 0.125,
+      "modern_ai (n=6)": 0.6666666666666666,
+      "fair_plain (n=4)": 1.0,
+      "binary acc (all)": 0.5476190476190477
+    },
+    {
+      "model": "tfidf-svm",
+      "canonical_unfair (n=8)": 0.75,
+      "paraphrase_unfair (n=8)": 0.0,
+      "negation_fair (n=8)": 1.0,
+      "keyword_trap_fair (n=8)": 0.875,
+      "modern_ai (n=6)": 0.16666666666666666,
+      "fair_plain (n=4)": 1.0,
+      "binary acc (all)": 0.6904761904761905
+    },
+    {
+      "model": "tfidf-mlp",
+      "canonical_unfair (n=8)": 0.5,
+      "paraphrase_unfair (n=8)": 0.0,
+      "negation_fair (n=8)": 1.0,
+      "keyword_trap_fair (n=8)": 0.75,
+      "modern_ai (n=6)": 0.5,
+      "fair_plain (n=4)": 1.0,
+      "binary acc (all)": 0.6904761904761905
+    },
+    {
+      "model": "legalbert-small",
+      "canonical_unfair (n=8)": 1.0,
+      "paraphrase_unfair (n=8)": 0.125,
+      "negation_fair (n=8)": 1.0,
+      "keyword_trap_fair (n=8)": 1.0,
+      "modern_ai (n=6)": 0.6666666666666666,
+      "fair_plain (n=4)": 1.0,
+      "binary acc (all)": 0.7857142857142857
+    },
+    {
+      "model": "distilroberta",
+      "canonical_unfair (n=8)": 1.0,
+      "paraphrase_unfair (n=8)": 0.125,
+      "negation_fair (n=8)": 1.0,
+      "keyword_trap_fair (n=8)": 0.875,
+      "modern_ai (n=6)": 0.8333333333333334,
+      "fair_plain (n=4)": 1.0,
+      "binary acc (all)": 0.7857142857142857
+    }
+  ],
+  "_format_mismatch": [
+    {
+      "model": "majority",
+      "probes_raw exact": 0.5,
+      "probes_raw binary F1": 0.0,
+      "probes exact": 0.5,
+      "probes binary F1": 0.0
+    },
+    {
+      "model": "keyword",
+      "probes_raw exact": 0.5238095238095238,
+      "probes_raw binary F1": 0.5365853658536586,
+      "probes exact": 0.5238095238095238,
+      "probes binary F1": 0.5365853658536586
+    },
+    {
+      "model": "tfidf-svm",
+      "probes_raw exact": 0.6190476190476191,
+      "probes_raw binary F1": 0.5806451612903226,
+      "probes exact": 0.6190476190476191,
+      "probes binary F1": 0.5806451612903226
+    },
+    {
+      "model": "tfidf-mlp",
+      "probes_raw exact": 0.5952380952380952,
+      "probes_raw binary F1": 0.6060606060606061,
+      "probes exact": 0.5952380952380952,
+      "probes binary F1": 0.6060606060606061
+    },
+    {
+      "model": "legalbert-small",
+      "probes_raw exact": 0.7857142857142857,
+      "probes_raw binary F1": 0.7272727272727273,
+      "probes exact": 0.7857142857142857,
+      "probes binary F1": 0.7272727272727273
+    },
+    {
+      "model": "distilroberta",
+      "probes_raw exact": 0.7619047619047619,
+      "probes_raw binary F1": 0.7058823529411765,
+      "probes exact": 0.7857142857142857,
+      "probes binary F1": 0.7428571428571429
+    }
+  ]
+}
