@@ -32,134 +32,142 @@ Detecting Potentially Unfair Clauses with Compact Encoders,\\ and What High Accu
 \maketitle
 
 \begin{abstract}
-Online Terms of Service (ToS) contain clauses that shift risk onto users, yet almost nobody reads them.
-We study multi-label detection of potentially unfair ToS clauses on UNFAIR-ToS (LexGLUE), using only
-compact fine-tuned encoders, Legal-BERT-small (35M parameters) and DistilRoBERTa (82M), trained on a laptop
-CPU with no GPU and no large language model. DistilRoBERTa reaches 95.8 LexGLUE micro-F1, equal to the
-published RoBERTa-base result. We then show what this number hides. A model that never flags anything scores
-89.3\% accuracy; on the eight unfair labels alone micro-F1 is 0.79, and a one-second TF-IDF + SVM baseline
-falls inside the transformers' bootstrap confidence interval. Dev loss rises after epoch 2--3, and seven of eight
-dev-tuned thresholds sit at the top of the grid. On hand-written probes the models detect 8/8 canonical unfair
-clauses but only 1/8 paraphrases without the usual keywords. On three current (2026) consumer ToS they flag
-1 of 27 arbitration and class-action sentences and none of the AI-output disclaimers or AI-training clauses.
-The models learned how unfair clauses were \emph{phrased} in 2006--2016, not what makes them unfair, and
-part of the blind spot lies in the label taxonomy itself.
+Online Terms of Service (ToS) have clauses that move risk onto the user, but almost nobody reads them.
+In this project we detect potentially unfair ToS clauses on UNFAIR-ToS (LexGLUE). It is a multi-label task,
+and we use only small fine-tuned encoders: Legal-BERT-small (35M parameters) and DistilRoBERTa (82M). Both are
+trained on a laptop CPU, with no GPU and no large language model. DistilRoBERTa reaches 95.8 LexGLUE micro-F1,
+which is the same as the published RoBERTa-base result. The point being made in this report is that this number
+hides a lot. A model that never flags anything already gets 89.3\% accuracy. On the eight unfair labels alone,
+micro-F1 is 0.79, and a TF-IDF + SVM baseline that trains in one second falls inside the transformers' bootstrap
+confidence interval. Dev loss goes up after epoch 2--3, and seven of the eight tuned thresholds sit at the top of
+the grid. On our hand-written probes, the models find 8/8 standard unfair clauses but only 1/8 paraphrases that do
+not use the usual keywords. On three current (2026) ToS, they flag 1 of 27 arbitration and class-action sentences,
+and none of the AI-output disclaimers or AI-training clauses. The conclusion is that the models learned how unfair
+clauses were \emph{phrased} in 2006--2016, and not what makes them unfair. Part of this blind spot is in the label
+set itself.
 \end{abstract}
 
 \section{Introduction}
 
-Clicking ``I agree'' is the most common contract people enter, and it is almost never read: in one study
-participants spent under a minute on terms that would take a quarter of an hour or more to read \citep{obar2020biggestlie}.
-Inside those documents are clauses that European consumer law calls potentially unfair \citep{eu1993directive}:
-the provider may terminate an account at will, change the terms unilaterally, remove content, limit its
-liability, or force disputes into arbitration or a distant court. A tool that highlights such sentences would
-turn a long read into a short list of sentences to check.
+Clicking ``I agree'' is the most common contract people make, and it is almost never read. In one study, people
+spent less than a minute on terms that would take a quarter of an hour or more to read \citep{obar2020biggestlie}.
+These documents contain clauses that European consumer law calls potentially unfair \citep{eu1993directive}. For
+example, the provider can close an account at any time, change the terms on its own, remove content, limit its
+liability, or force disputes into arbitration or into a court far away. A tool that highlights such sentences
+would turn a long document into a short list of sentences to check.
 
-The task is well studied. \citet{lippi2019claudette} released the CLAUDETTE corpus of annotated ToS, and
-LexGLUE \citep{chalkidis2022lexglue} packaged it as UNFAIR-ToS, an 8-label multi-label sentence classification
-benchmark on which base-size transformers reach about 96 micro-F1. Since the benchmark looks close to solved,
-we asked two questions that the headline number does not answer.
-\textbf{(1)} Can a lightweight, CPU-only model reach published accuracy, so that the tool is cheap to run and
-reproduce? \textbf{(2)} If it does, is the model actually good at finding unfair clauses, especially on the
-ToS people accept today?
+There has been prior work on this task. \citet{lippi2019claudette} released the CLAUDETTE corpus of annotated ToS,
+and LexGLUE \citep{chalkidis2022lexglue} packaged it as UNFAIR-ToS. It is an 8-label, multi-label sentence
+classification benchmark, and base-size transformers reach about 96 micro-F1 on it. The accuracy would say how well
+the model is trained, but there wasn't much information about what the model actually inferred for making the
+decision of fair or unfair. So the benchmark looks almost solved. The problem with this is that the headline number does not answer two questions, and these are the
+questions we ask. This project puts these two verticals together, a cheap model and a deeper evaluation. First is: \textbf{(1)} can a small, CPU-only model reach the published accuracy, so that the tool
+is cheap to run and to reproduce? Second is: \textbf{(2)} if it does, is the model actually good at finding unfair
+clauses, especially in the ToS that people accept today?
 
 Our contributions are:
 \begin{itemize}
 \setlength\itemsep{0pt}
-\item A reproducible, Dockerised pipeline that fine-tunes Legal-BERT-small and DistilRoBERTa on a laptop CPU
-and matches published base-model results. The trained weights are published, so every reported number can be
-regenerated in about 15 minutes without retraining, and a full retrain fits in the course's one-hour limit.
-\item An evaluation that goes past accuracy: strict 8-label metrics, bootstrap confidence intervals, over-fitting
-curves, threshold transfer, false-positive analysis, a train/test leakage check, calibration, 42 hand-written
-minimal-pair probes, and an input-format check.
-\item A diagnostic run on three current consumer ToS (two AI assistants and a short-video platform) which shows
-that whole families of modern risk-shifting clauses go undetected, and traces part of this to the training labels.
+\item \textbf{A reproducible pipeline.} It is Dockerised, it fine-tunes Legal-BERT-small and DistilRoBERTa on a
+laptop CPU, and it matches the published base-model results. The trained weights are published, so every number in
+this report can be regenerated in about 15 minutes without retraining, and a full retrain fits in the course's
+one-hour limit.
+\item \textbf{An evaluation that goes beyond accuracy.} It has strict 8-label metrics, bootstrap confidence
+intervals, over-fitting curves, threshold transfer, false-positive analysis, a train/test leakage check,
+calibration, 42 hand-written minimal-pair probes, and an input-format check.
+\item \textbf{A check on real 2026 ToS.} We run the models on three current consumer ToS (two AI assistants and a
+short-video platform). It shows that whole families of modern risk-shifting clauses are not detected, and part of
+this comes from the training labels themselves.
 \end{itemize}
 
 \section{Background}
 
-\paragraph{UNFAIR-ToS.} The dataset contains 9,414 sentences from 50 English ToS of online platforms
-\citep{lippi2019claudette}. Each sentence has zero or more of eight labels (abbreviations used throughout in
-brackets): Limitation of liability (LTD), Unilateral termination (TER), Unilateral change (CH), Content removal
-(CR), Contract by using (USE), Choice of law (LAW), Jurisdiction (J) and Arbitration (A). LexGLUE splits the data
-by time: ToS from 2006--2016 for training (5,532 sentences), and 2017 versions for development (2,275) and test
-(1,607). About 11\% of sentences carry at least one label. Labels are very unbalanced: the test set has 38 LTD
-positives but only 7 for Arbitration.
+\paragraph{UNFAIR-ToS.} The dataset contains 9,414 sentences, which are taken from 50 English ToS of online
+platforms \citep{lippi2019claudette}. Every sentence has zero or more of eight labels (the short names in brackets
+are used in the rest of the report): Limitation of liability (LTD), Unilateral termination (TER), Unilateral change
+(CH), Content removal (CR), Contract by using (USE), Choice of law (LAW), Jurisdiction (J) and Arbitration (A).
+LexGLUE splits the data by time. ToS from 2006--2016 are used for training (5,532 sentences), and the 2017 versions
+are used for development (2,275) and test (1,607). Around 11\% of the sentences have at least one label. The labels
+are also very unbalanced: the test set has 38 LTD positives, but only 7 Arbitration positives, which is very few.
 
-\paragraph{The LexGLUE metric.} LexGLUE evaluates UNFAIR-ToS by appending a ninth ``none'' label that is 1 when a
-sentence has no unfair label, and then computing micro- and macro-F1 over nine labels. This makes fair sentences
-count, which is reasonable for a benchmark, but as we show in \S\ref{sec:results} it also inflates the score.
+\paragraph{The LexGLUE metric.} LexGLUE adds a ninth ``none'' label, which is 1 when a sentence has no unfair label,
+and then it computes micro- and macro-F1 over these nine labels. So the fair sentences also count. This is
+reasonable for a benchmark, but as seen in \S\ref{sec:results}, it also makes the score look higher than it is.
 
 \paragraph{Encoders.} BERT \citep{devlin2019bert} and RoBERTa \citep{liu2019roberta} are pre-trained transformer
-encoders that are fine-tuned with a small classification head. DistilRoBERTa is a 6-layer RoBERTa distilled in the
-style of DistilBERT \citep{sanh2019distilbert}. Legal-BERT \citep{chalkidis2020legalbert} is BERT pre-trained on
-legal text; its small variant (6 layers, hidden size 512, uncased) has about 35M parameters. In LexGLUE, base-size
-models score 95.6--96.0 micro-F1 on UNFAIR-ToS, with Legal-BERT best \citep{chalkidis2022lexglue}.
+encoders, and they are fine-tuned with a small classification head on top. DistilRoBERTa is a 6-layer RoBERTa,
+distilled in the same way as DistilBERT \citep{sanh2019distilbert}. Legal-BERT \citep{chalkidis2020legalbert}, on
+the other hand, is BERT pre-trained on legal text. Its small version (6 layers, hidden size 512, uncased) has
+around 35M parameters. In LexGLUE, base-size models score 95.6--96.0 micro-F1 on UNFAIR-ToS, and Legal-BERT is the
+best of them \citep{chalkidis2022lexglue}.
 
 \section{Methodology}
 \label{sec:method}
 
-\paragraph{Task.} Given one ToS sentence, predict the set of unfair categories it belongs to (possibly empty).
-We treat this as eight independent binary decisions with a sigmoid output per label.
+\paragraph{Task.} The input is one ToS sentence, and the output is the set of unfair categories it belongs to. This
+set can also be empty. We treat it as eight separate binary decisions, with one sigmoid output for every label.
 
-\paragraph{Baselines.} We compare against four baselines of increasing strength.
-(i) \emph{Majority}: predict ``fair'' for every sentence.
-(ii) \emph{Keyword rules}: hand-written regular expressions per label (e.g.\ \texttt{liab(le|ility)} for LTD,
-\texttt{arbitrat*} for A).
-(iii) \emph{TF-IDF + LinearSVC}: word uni- and bi-gram TF-IDF with a one-vs-rest linear SVM using balanced
-class weights.
-(iv) \emph{TF-IDF + MLP}: the same features with a one-hidden-layer (128 units) network.
+\paragraph{Baselines.} We compare against four baselines, from weakest to strongest. First is \emph{Majority},
+which predicts ``fair'' for every sentence. Second is \emph{Keyword rules}, which are hand-written regular
+expressions for every label (for example \texttt{liab(le|ility)} for LTD and \texttt{arbitrat*} for A). Third is
+\emph{TF-IDF + LinearSVC}, which uses word uni- and bi-gram TF-IDF with a one-vs-rest linear SVM and balanced class
+weights. Fourth is \emph{TF-IDF + MLP}, which uses the same features with a network of one hidden layer (128 units).
 
-\paragraph{Proposed approach.} We fine-tune two compact encoders, Legal-BERT-small (legal-domain pre-training)
-and DistilRoBERTa (general-domain pre-training, larger). Using one model from each family lets us test whether
-domain pre-training matters more than size. Three choices address the label imbalance:
+\paragraph{Proposed approach.} We fine-tune two small encoders. First is Legal-BERT-small, which is pre-trained on
+legal text. Second is DistilRoBERTa, which is pre-trained on general text and is larger. Taking one model from each
+family lets us check whether legal pre-training matters more than size. Because the labels are so unbalanced, we
+make three choices:
 \begin{itemize}
 \setlength\itemsep{0pt}
-\item \textbf{Class-weighted loss.} Binary cross-entropy with a per-label positive weight
-$w_j = \min(N^-_j/N^+_j, 30)$, so rare labels are not ignored. The cap keeps Arbitration (28 training positives)
-from dominating.
-\item \textbf{Per-label thresholds.} After training, each label's decision threshold is chosen on the development
-set from $\{0.05, 0.10, \dots, 0.95\}$ to maximise that label's F1.
-\item \textbf{Checkpoint selection.} We keep the epoch with the best development strict macro-F1, following the
+\item \textbf{Class-weighted loss.} We use binary cross-entropy with a positive weight for every label,
+$w_j = \min(N^-_j/N^+_j, 30)$, so that the rare labels are not ignored. The cap of 30 is there so that Arbitration
+(28 training positives) does not dominate the loss.
+\item \textbf{Per-label thresholds.} After training, the threshold of every label is chosen on the development set
+from $\{0.05, 0.10, \dots, 0.95\}$, to give the best F1 for that label.
+\item \textbf{Checkpoint selection.} We keep the epoch with the best development strict macro-F1. This follows the
 LexGLUE practice of selecting on F1.
 \end{itemize}
 
-\paragraph{Looking past the headline score.} The proposal committed us to explaining \emph{why} the models
-succeed or fail, not just reporting a number. We therefore designed the following diagnostics in advance:
+\paragraph{Looking beyond the headline score.} The basis of the whole project is not only the score, but why the
+score is what it is. In the proposal we said that we would explain \emph{why} the models
+work or fail, and not just report one number. Because of this, we planned the following checks in advance:
 \begin{itemize}
 \setlength\itemsep{0pt}
-\item \textbf{Accuracy paradox}: compare the majority baseline under accuracy, LexGLUE F1 and strict F1.
-\item \textbf{Significance}: 95\% percentile bootstrap intervals over test sentences \citep{efron1993bootstrap}.
-\item \textbf{Over-fitting}: per-epoch train and development loss and F1.
-\item \textbf{Thresholds}: compare a fixed 0.5 threshold, dev-tuned thresholds, and an oracle tuned on test.
-\item \textbf{Errors}: inspect false positives and negatives, and count how many false positives contain the
-label's keyword.
-\item \textbf{Leakage}: find test sentences with an exact or near-duplicate (character n-gram TF-IDF cosine
-$\geq 0.8$) in training, and score them separately.
-\item \textbf{Probes}: 42 hand-written sentences in the spirit of CheckList \citep{ribeiro2020checklist}, eight
-for each of these types: canonical unfair clauses, paraphrases of them without the usual keywords, negated
-(fair) versions, and fair sentences that contain an unfair keyword. Six AI-era clauses and four plain fair
-sentences complete the set.
-\item \textbf{Calibration}: expected calibration error \citep{guo2017calibration} over all label decisions.
-\item \textbf{Real-world check}: run the models on current ToS and look at sentences on known risky topics.
+\item \textbf{Accuracy paradox}: we compare the majority baseline under accuracy, LexGLUE F1 and strict F1.
+\item \textbf{Significance}: we compute 95\% percentile bootstrap intervals over the test sentences
+\citep{efron1993bootstrap}.
+\item \textbf{Over-fitting}: we log train and development loss and F1 for every epoch.
+\item \textbf{Thresholds}: we compare a fixed 0.5 threshold, the dev-tuned thresholds, and an oracle tuned on test.
+\item \textbf{Errors}: we read the false positives and false negatives, and count how many false positives contain
+the keyword of that label.
+\item \textbf{Leakage}: here the idea is to find test sentences that have an exact or near-duplicate in training (character n-gram
+TF-IDF cosine $\geq 0.8$), and score them separately.
+\item \textbf{Probes}: we write 42 sentences in the spirit of CheckList \citep{ribeiro2020checklist}. There are
+eight of each type: standard unfair clauses, paraphrases of them without the usual keywords, negated (fair)
+versions, and fair sentences that contain an unfair keyword. Six AI-era clauses and four plain fair sentences
+complete the set.
+\item \textbf{Calibration}: we compute expected calibration error \citep{guo2017calibration} over all label
+decisions.
+\item \textbf{Real-world check}: we run the models on current ToS and look at sentences on known risky topics.
 \end{itemize}
 
 \section{Implementation details}
 \label{sec:impl}
 
 \paragraph{Data and libraries.} UNFAIR-ToS is loaded from the Hugging Face hub (\texttt{coastalcph/lex\_glue},
-config \texttt{unfair\_tos}) with the official splits; the code asserts the label order. Models use PyTorch
-(CPU build) and Hugging Face Transformers \citep{wolf2020transformers}; baselines and metrics use scikit-learn
-\citep{pedregosa2011sklearn}. We wrote our own short training loop rather than using the \texttt{Trainer} class,
-so that every epoch logs train and development loss and F1 for the over-fitting analysis.
+config \texttt{unfair\_tos}) with the original splits, and the code checks the label order. The models use PyTorch
+(CPU build) and Hugging Face Transformers \citep{wolf2020transformers}. The baselines and metrics use scikit-learn
+\citep{pedregosa2011sklearn}. We wrote our own short training loop instead of using the \texttt{Trainer} class, so
+that every epoch logs train and development loss and F1 for the over-fitting analysis.
 
-\paragraph{Hardware and budget.} Everything ran on one laptop: Intel i5-1145G7 (4 cores, 8 threads), 32~GB RAM,
-no GPU. Peak memory was about 1.5~GB. This matches the course requirement that the project run on a modest laptop.
+\paragraph{Hardware and budget.} Everything was run on one laptop: an Intel i5-1145G7 (4 cores, 8 threads), 32~GB
+RAM, and no GPU. Peak memory was around 1.5~GB. This matches the course requirement that the project should run on
+a modest laptop.
 
-\paragraph{Hyperparameters.} Table~\ref{tab:hparams} lists the settings. We did not run a hyperparameter search;
-values follow common practice for these models, and we used one seed (42) because each DistilRoBERTa run takes
-over 1.5 hours on CPU. Batches are dynamically padded and sorted by length at inference, which roughly halves
-inference time on CPU.
+\paragraph{Hyperparameters.} Table~\ref{tab:hparams} lists the settings. We did not do a hyperparameter search. The
+values follow common practice for these models, and we used only one seed (42), because every DistilRoBERTa run
+takes more than 1.5 hours on a CPU. The batches are padded dynamically and sorted by length at inference, which
+almost halves the inference time on a CPU.
 
 \begin{table}[t]
 \centering\small
@@ -180,39 +188,40 @@ linear warm-up then linear decay, gradient clip 1.0, max length 128 tokens, pos-
 \end{table}
 
 \paragraph{Pipeline and reproducibility.} The code is split into small modules: data loading and normalisation,
-metrics, baselines, training, analysis, prediction, and a real-world diagnostic. A single entry-point script
-drives them both locally and in a CPU-only Docker image (\texttt{python:3.12-slim}). The fine-tuned weights are
-published as a GitHub release in half precision (65~MB and 152~MB) with SHA-256 checksums, and the Docker build
-downloads them, so the image works without training. Loading them back in full precision changed 0 of 12,856
-test label decisions. Three run modes cover the course requirements:
-\texttt{eval} re-scores the shipped models and baselines and regenerates every table and figure in about 15
-minutes; \texttt{fast} retrains Legal-BERT-small from scratch within the one-hour limit (\S\ref{sec:fast});
-and \texttt{all} reproduces both full training runs (about 2.5 hours).
+metrics, baselines, training, analysis, prediction, and the real-world check. One entry-point script runs all of
+them, both locally and inside a CPU-only Docker image (\texttt{python:3.12-slim}). The fine-tuned weights are
+published as a GitHub release in half precision (65~MB and 152~MB) with SHA-256 checksums. The Docker build
+downloads them, so the image works without any training. Loading them back in full precision changed 0 of the
+12,856 test label decisions. There are three run modes for the course requirements. First is \texttt{eval}, which
+re-scores the shipped models and baselines and regenerates every table and figure in around 15 minutes. Second is
+\texttt{fast}, which retrains Legal-BERT-small from scratch within the one-hour limit (\S\ref{sec:fast}). Third is
+\texttt{all}, which repeats both full training runs (around 2.5 hours).
 
-\paragraph{Input normalisation.} UNFAIR-ToS text is lowercased and tokenised in Penn Treebank style
-(``\texttt{ca n't}'', spaced punctuation). Real ToS are cased and contain ALL-CAPS paragraphs. We therefore wrote
-\texttt{lexglue\_normalize()}, which converts raw text into the dataset's format, and apply it by default when
-predicting on new text (\S\ref{sec:format}).
+\paragraph{Input normalisation.} The UNFAIR-ToS text is lowercased and tokenised in the Penn Treebank style
+(``\texttt{ca n't}'', spaced punctuation). Real ToS, on the other hand, are cased and have ALL-CAPS paragraphs.
+Because of this, we wrote \texttt{lexglue\_normalize()}, which converts raw text into the dataset's format, and it
+is applied by default when predicting on new text (\S\ref{sec:format}).
 
 \paragraph{Real-world documents.} For the real-world check we took the current consumer terms of three services
-not in UNFAIR-ToS: an AI assistant (OpenAI ChatGPT, rest-of-world terms), a second AI assistant (Anthropic Claude
-consumer terms) and a short-video platform (TikTok, US terms). The text was split into 549 sentences. The documents
-are kept locally and not redistributed with the code.
+that are not in UNFAIR-ToS. First is an AI assistant (OpenAI ChatGPT, rest-of-world terms), second is another AI
+assistant (Anthropic Claude consumer terms), and third is a short-video platform (TikTok, US terms). The text was
+split into 549 sentences. The documents are kept locally and are not shared with the code.
 
 \section{Evaluation}
 \label{sec:eval}
 
 \subsection{Experimental setup}
-All models are trained on the official training split, tuned (checkpoint and thresholds) on the development split,
-and evaluated once on the test split. The probes and the real-world documents are never used for training or tuning.
+All models are trained on the original training split, tuned (checkpoint and thresholds) on the development split,
+and evaluated only once on the test split. The probes and the real-world documents are never used for training or
+for tuning.
 
 \subsection{Evaluation metrics}
-We report three families of metrics.
-\textbf{LexGLUE micro/macro-F1} (nine labels including ``none'') for comparison with published work.
-\textbf{Strict micro/macro-F1} over the eight unfair labels only, our primary measure of how well unfair clauses
-are found. \textbf{Binary F1} (any unfair label vs.\ none), the most useful view for a reading aid and the one we
-planned for the small 2026 evaluation. We also report exact-match accuracy, 95\% bootstrap intervals for strict
-macro-F1 (1,000 resamples), and expected calibration error.
+We report three kinds of metrics. First is \textbf{LexGLUE micro/macro-F1} (nine labels, including ``none''), so
+that we can compare with published work. Second is \textbf{strict micro/macro-F1} over only the eight unfair labels,
+which is our main measure of how well unfair clauses are found. Third is \textbf{binary F1} (any unfair label vs.\
+none), which is the most useful view for a reading aid, and the one we planned for the small 2026 evaluation. We
+also report exact-match accuracy, 95\% bootstrap intervals for strict macro-F1 (1,000 resamples), and expected
+calibration error.
 
 \subsection{Experimental results}
 \label{sec:results}
@@ -256,45 +265,48 @@ DistilRoB. & .72 & \textbf{.79} & \textbf{.77} & \textbf{.81} & .84 & .92 & .79 
 Support & 38 & 38 & 38 & 13 & 23 & 13 & 16 & 7 \\
 \bottomrule
 \end{tabular}
-\caption{Per-label test F1 (dev-tuned thresholds). The rare labels (bottom row: test positives) are where
-models differ most, and also where scores are least reliable.}
+\caption{Per-label test F1 (dev-tuned thresholds). The rare labels (bottom row: test positives) are where the
+models differ the most, and also where the scores are the least reliable.}
 \label{tab:perlabel}
 \end{table}
 
 \paragraph{Headline results.} Table~\ref{tab:main} shows the main results. DistilRoBERTa reaches 95.8 LexGLUE
-micro-F1, the same as the published RoBERTa-base, with a model one-third smaller trained on a CPU. Legal-BERT-small
-is 0.2 points behind. By the benchmark's own measure, the lightweight approach works.
+micro-F1. This is the same as the published RoBERTa-base, but with a model that is one-third smaller and trained on
+a CPU. Legal-BERT-small is only 0.2 points behind. So by the benchmark's own measure, the small-model approach works.
 
-\paragraph{The accuracy paradox.} The majority baseline, which finds no unfair clause at all, scores 89.3\%
-exact-match accuracy (higher than the keyword rules and only 6 points below the best model) and 88.9 LexGLUE
-micro-F1. The ``none''
-label makes up about 89\% of all label decisions, so it dominates micro-F1: for both transformers the LexGLUE score
-is 17--18 points above the strict eight-label score (0.958 vs.\ 0.787 for DistilRoBERTa). Measured on the unfair
-labels alone, roughly one in five unfair-label decisions is wrong. Accuracy is the wrong metric for this task,
-and we treat strict and binary F1 as primary.
+\paragraph{The accuracy paradox.} The majority baseline does not find a single unfair clause, but it still gets
+89.3\% exact-match accuracy and 88.9 LexGLUE micro-F1. That accuracy is higher than the keyword rules, and only 6
+points below the best model. The reason is that the ``none'' label makes up around 89\% of all label decisions, so
+it dominates micro-F1. For both transformers, the LexGLUE score is 17--18 points higher than the strict eight-label
+score (0.958 vs.\ 0.787 for DistilRoBERTa). To make it more concrete, when we measure only the unfair labels, almost
+one in five unfair-label decisions is wrong. So accuracy is the wrong metric for this task, and we treat strict and
+binary F1 as the main metrics.
 
 \paragraph{The cheap baseline is not significantly worse.} TF-IDF + LinearSVC trains in about one second. Its
-macro-F1 interval [0.67, 0.80] overlaps both transformers' intervals, and its binary F1 is only 2--3 points lower.
-The test set is simply too small to separate them: Arbitration has 7 test positives, so a single miss moves its
-recall by 14 points, and macro-F1 intervals are 10--13 points wide. The same holds for the two transformers:
-DistilRoBERTa's 1.5-point macro-F1 lead is well inside the noise, so legal-domain pre-training gave no measurable
-gain here. Legal-BERT-small is 2.3$\times$ smaller and 30\% faster to train, which makes it the better choice to
-deploy. Where the transformers do win clearly is on rare labels with varied wording (Table~\ref{tab:perlabel}) (Legal-BERT-small Jurisdiction
-F1 0.97 vs.\ 0.76 for the SVM; DistilRoBERTa Content removal 0.81 vs.\ 0.67) and on the probes below.
+macro-F1 interval [0.67, 0.80] overlaps with the intervals of both transformers, and its binary F1 is only 2--3
+points lower. The problem is that the test set is too small to separate them. Arbitration has only 7 test
+positives, so one single miss changes its recall by 14 points, and the macro-F1 intervals are 10--13 points wide.
+The same is true for the two transformers. DistilRoBERTa's 1.5-point macro-F1 lead is well inside the noise, so
+legal pre-training gave no gain that we can measure here. Legal-BERT-small is 2.3$\times$ smaller and 30\% faster to
+train, which makes it the better model to deploy. The transformers do win clearly in two places. First is the rare
+labels with varied wording (Table~\ref{tab:perlabel}): Legal-BERT-small gets 0.97 Jurisdiction F1 vs.\ 0.76 for the
+SVM, and DistilRoBERTa gets 0.81 Content removal F1 vs.\ 0.67. Second is the probes, which are discussed below.
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{figures/overfitting_curves.png}
-\caption{Weighted BCE loss (left) and strict macro-F1 at threshold 0.5 (right) per epoch. Solid: train; dashed:
-development. Development loss is lowest at epoch 3 (Legal-BERT-small) and 2 (DistilRoBERTa), while F1 keeps rising.}
+\caption{Weighted BCE loss (left) and strict macro-F1 at threshold 0.5 (right) for every epoch. Solid: train;
+dashed: development. Development loss is lowest at epoch 3 (Legal-BERT-small) and epoch 2 (DistilRoBERTa), while F1
+keeps going up.}
 \label{fig:overfit}
 \end{figure}
 
-\paragraph{Over-fitting hides behind a rising F1.} Figure~\ref{fig:overfit} shows that development loss is lowest
-at epoch 3 for Legal-BERT-small (0.202) and epoch 2 for DistilRoBERTa (0.187), then rises (by 31\% and 9\% at the
-selected epochs), while development F1 keeps improving. The models keep ranking sentences better but become
-over-confident on their mistakes. Selecting by F1, as LexGLUE does, therefore picks the most over-fitted
-checkpoint. At that checkpoint train macro-F1 is 0.89 for Legal-BERT-small against 0.66 on development, a 23-point gap.
+\paragraph{Over-fitting hides behind a rising F1.} As seen in Figure~\ref{fig:overfit}, development loss is lowest
+at epoch 3 for Legal-BERT-small (0.202) and at epoch 2 for DistilRoBERTa (0.187). After that it goes up (by 31\% and
+9\% at the selected epochs), but development F1 keeps improving. More specifically, the models keep ranking the
+sentences better, but they become over-confident on their mistakes. So selecting by F1, as LexGLUE does, picks the
+most over-fitted checkpoint itself. At that checkpoint, train macro-F1 is 0.89 for Legal-BERT-small, but it is 0.66
+on development, which is a 23-point gap.
 
 \begin{table}[t]
 \centering\small
@@ -310,26 +322,28 @@ DistilRoBERTa & 0.689 & 0.805 & 0.844 \\
 \multicolumn{4}{@{}l}{\scriptsize LTD .95, TER .95, CH .95, CR .90, USE .95, LAW .90, J .70, A .95} \\
 \bottomrule
 \end{tabular}
-\caption{Effect of the decision threshold on test strict macro-F1. The oracle tunes on test and is shown
+\caption{Effect of the decision threshold on test strict macro-F1. The oracle is tuned on test, and it is shown
 only as an upper bound.}
 \label{tab:thr}
 \end{table}
 
-\paragraph{Thresholds do much of the work.} Per-label threshold tuning adds 7--12 macro-F1 points to the
-transformers (Table~\ref{tab:thr}), more than the gap between any two models. Seven of Legal-BERT-small's eight
-tuned thresholds are 0.90 or 0.95, the top of the grid. The class weights (up to 30) push scores up, and tuning
-pushes thresholds back to the ceiling, so the deployed model only flags a sentence when it is nearly certain. The
-Arbitration threshold is fitted to just nine development positives. Expected calibration error looks excellent
-(0.02), but only because 98\% of label decisions are easy negatives close to 0; at $p=0.5$ binary precision is about 0.70.
+\paragraph{Thresholds do a lot of the work.} Tuning the threshold of every label adds 7--12 macro-F1 points to the
+transformers (Table~\ref{tab:thr}). This is more than the gap between any two models. So the model's major result itself depends on this one step. Seven of Legal-BERT-small's
+eight tuned thresholds are 0.90 or 0.95, which is the top of the grid. The class weights (up to 30) push the scores
+up, and then tuning pushes the thresholds back to the ceiling, so the final model flags a sentence only when it is
+almost certain. The Arbitration threshold is fitted to just nine development positives, which is very few and can be an
+undertrained scenario. Expected calibration error
+looks very good (0.02), but this is only because 98\% of the label decisions are easy negatives close to 0. At
+$p=0.5$, binary precision is only around 0.70.
 
-\paragraph{False positives are keyword hits.} Legal-BERT-small makes 37 false-positive label decisions on test,
-and 30 of them (81\%) contain that label's surface keyword (for example ``liable'' or ``terminate''). Several look
-like annotation inconsistency rather than model error: ``\emph{we will not be liable for any loss or damage arising
-from your failure to \dots\ keep your information secure}'' is labelled fair but scored 0.99 for LTD. We also found
-two duplicated training sentences with conflicting labels. False negatives are the mirror image, unfair meaning
-without the keyword: ``\emph{we can each end this contract anytime we want}'' (TER, $p=0.01$). Unilateral change
-has the most misses (14 of 38), because modern ``we may change the service'' wording varies more than ``we may
-modify these terms''.
+\paragraph{False positives are keyword hits.} Legal-BERT-small makes 37 false-positive label decisions on test, and
+30 of them (81\%) contain the keyword of that label (for example ``liable'' or ``terminate''). Some of them look like
+annotation mistakes and not model mistakes. For example, ``\emph{we will not be liable for any loss or damage
+arising from your failure to \dots\ keep your information secure}'' is labelled fair, but it is scored 0.99 for LTD.
+We also found two duplicated training sentences with different labels. The false negatives are the opposite case:
+unfair meaning without the keyword. For example, ``\emph{we can each end this contract anytime we want}'' gets only
+$p=0.01$ for TER. Unilateral change has the most misses (14 of 38), because the newer ``we may change the service''
+wording varies more than ``we may modify these terms''.
 
 \begin{table}[t]
 \centering\small
@@ -349,57 +363,60 @@ KW = keyword rules, SVM = TF-IDF + SVM, LB = Legal-BERT-small, DR = DistilRoBERT
 \label{tab:probes}
 \end{table}
 
-\paragraph{Probes: phrasing, not meaning.} Table~\ref{tab:probes} summarises the 42 probes. The transformers handle
-negation and keyword traps well: the keyword rules flag ``\emph{Our arbitration team helps buyers and sellers
-settle disputes}'' as Arbitration and the SVM flags ``\emph{You may terminate your account at any time}'' as
-unilateral termination, while the transformers correctly leave both alone. But every system, including both
-transformers, misses at least 7 of the 8 paraphrased unfair clauses, for example ``\emph{Disagreements will be
-decided by a private neutral, not by a judge or a jury}'', ``\emph{Irish law applies to everything in this
-agreement}'' and ``\emph{We are not on the hook for any losses}''. The models recognise how unfair clauses were
-written in 2006--2016, not what makes them unfair. With eight probes per type these are qualitative findings.
+\paragraph{Probes: phrasing, not meaning.} Table~\ref{tab:probes} gives the results of the 42 probes. The
+transformers handle negation and keyword traps well. For example, the keyword rules flag ``\emph{Our arbitration team
+helps buyers and sellers settle disputes}'' as Arbitration, and the SVM flags ``\emph{You may terminate your account
+at any time}'' as unilateral termination, but the transformers correctly leave both of them alone. However, every
+system, including both transformers, misses at least 7 of the 8 paraphrased unfair clauses. Some examples are
+``\emph{Disagreements will be decided by a private neutral, not by a judge or a jury}'', ``\emph{Irish law applies to
+everything in this agreement}'' and ``\emph{We are not on the hook for any losses}''. The conclusion is that the
+models recognise how unfair clauses were written in 2006--2016, and not what makes them unfair. That would be a proper measure of the gap between phrasing and meaning, but with only eight probes of each type,
+these findings are qualitative.
 
 \paragraph{Input format matters.}
 \label{sec:format}
-Running the cased DistilRoBERTa on raw text instead of normalised text lowers its probe binary F1 from 0.743 to
-0.706, and on the ToS with many ALL-CAPS sections its flag rate drops from 10\% to 8\%. Uncased Legal-BERT-small
-is unaffected because its tokenizer already lowercases. Anyone who applies a cased LexGLUE model to real text
-without this step silently loses recall.
+When the cased DistilRoBERTa is run on raw text instead of normalised text, its probe binary F1 goes down from 0.743
+to 0.706, and on the ToS with many ALL-CAPS sections its flag rate drops from 10\% to 8\%. Legal-BERT-small is uncased,
+so it is not affected, because its tokenizer already lowercases the text. So anyone who uses a cased LexGLUE model on
+real text without this step loses recall without noticing it.
 
-\paragraph{No train/test leakage.} We expected boilerplate leakage because the same clauses recur across services.
-Only 2.4\% of test sentences appear verbatim in training and 10.6\% have a near-duplicate, and these near-duplicates
-are not easier (binary F1 0.78 vs.\ 0.83 on unseen sentences for Legal-BERT-small). The chronological split works
-as intended.
+\paragraph{No train/test leakage.} We expected some leakage of boilerplate text, because the same clauses repeat
+across services. However, only 2.4\% of the test sentences appear exactly in training and 10.6\% have a
+near-duplicate, and these near-duplicates are not easier (binary F1 0.78 vs.\ 0.83 on unseen sentences for
+Legal-BERT-small). So the split by time works as intended.
 
 \paragraph{Real 2026 Terms of Service.}
-On the 549 sentences from current consumer ToS, both models flag 8--12\% of each document, close to the 11\% unfair
-rate in training, and the top flags are textbook clauses: account suspension ``\emph{at our sole discretion}''
-(TER, 1.00), ``\emph{By using our Services, you agree to these Terms}'' (USE, 0.99), California choice of law
-(LAW, 0.99) and ALL-CAPS liability caps (LTD, 0.99). But a regex search for risky topics shows what is missed
-(Legal-BERT-small, normalised input, dev-tuned thresholds):
+On the 549 sentences from current consumer ToS, both models flag 8--12\% of every document. This is close to the
+11\% unfair rate in training, and the top flags are standard clauses: account suspension ``\emph{at our sole
+discretion}'' (TER, 1.00), ``\emph{By using our Services, you agree to these Terms}'' (USE, 0.99), California choice
+of law (LAW, 0.99) and ALL-CAPS liability caps (LTD, 0.99). But when we search for risky topics with a regex, we can
+see what is missed (Legal-BERT-small, normalised input, dev-tuned thresholds):
 \begin{itemize}
 \setlength\itemsep{0pt}
-\item \textbf{Arbitration machinery:} 1 of 27 sentences on arbitration, class-action or jury waivers is flagged.
-Class-action bans, jury-trial waivers and the mass-arbitration batching clause (25 or more similar claims grouped
-into one arbitration) all score about 0.01. In the UNFAIR-ToS training data only 27 of 289 sentences that mention
-``arbitrat'' are labelled Arbitration, so the annotators labelled the clause that imposes arbitration, not the
-procedure around it. Mass-arbitration batching did not exist in 2016.
-\item \textbf{AI-output disclaimers:} 0 of 13 sentences such as ``\emph{Output may not always be accurate}'' or
-``\emph{Output is provided `as is'}'' are flagged. These shift risk onto the user much as a liability limitation
-does, but none of the 37 training sentences containing ``as is'' is labelled unfair, and the word ``output'' never
-appears in training. The model is faithful to its labels; the taxonomy has a blind spot.
+\item \textbf{Arbitration machinery:} only 1 of 27 sentences on arbitration, class-action or jury waivers is
+flagged. Class-action bans, jury-trial waivers and the mass-arbitration batching clause (25 or more similar claims
+grouped into one arbitration) all score around 0.01. In the UNFAIR-ToS training data, only 27 of the 289 sentences
+that mention ``arbitrat'' are labelled Arbitration. So the annotators labelled the clause that imposes arbitration,
+and not the procedure around it. Also, mass-arbitration batching did not exist in 2016.
+\item \textbf{AI-output disclaimers:} 0 of 13 sentences, such as ``\emph{Output may not always be accurate}'' or
+``\emph{Output is provided `as is'}'', are flagged. These move risk onto the user in almost the same way as a
+liability limitation. But none of the 37 training sentences that contain ``as is'' is labelled unfair, and the word
+``output'' never appears in training. So the model is faithful to its labels, and it is the label set that has a
+blind spot.
 \item \textbf{Training on user content:} 0 of 3 sentences (``\emph{we may use Materials \dots\ including training
-our models}'') are flagged. This practice is outside the 2019 taxonomy altogether.
+our models}'') are flagged. This practice is not part of the 2019 label set at all.
 \end{itemize}
-These are diagnostics found by regex and our own reading, not gold labels.
+These are checks based on a regex and on our own reading, and not on gold labels.
 
 \subsection{One-hour retraining profile}
 \label{sec:fast}
 The course requires the project to run in at most one hour on a modest machine. Scoring the shipped models takes
-about 15 minutes, but a full retrain does not fit. We therefore added a \texttt{fast} mode: the baselines plus
-Legal-BERT-small for 4 epochs on the full training set, skipping the per-epoch re-scoring of the training set
-(which is only needed for the over-fitting curves). On our laptop the whole run took \fastmin{} minutes
-(\fasttrainmin{} minutes of training) and reached test strict micro/macro-F1 of \fastmuF{}/\fastmF{},
-binary F1 \fastbin{} and LexGLUE micro-F1 \fastlex{}, close to the full 5-epoch model in Table~\ref{tab:main}.
+around 15 minutes, but a full retrain does not fit in this time. Because of this, we added a \texttt{fast} mode. It
+runs the baselines, and then Legal-BERT-small for 4 epochs on the full training set. It skips re-scoring the
+training set after every epoch, which is only needed for the over-fitting curves. On our laptop the whole run took
+\fastmin{} minutes (\fasttrainmin{} minutes of training), and it reached a test strict micro/macro-F1 of
+\fastmuF{}/\fastmF{}, binary F1 of \fastbin{} and LexGLUE micro-F1 of \fastlex{}. This is close to the full 5-epoch
+model in Table~\ref{tab:main}.
 
 \section{Individual contribution}
 
@@ -410,56 +427,64 @@ Both members wrote the proposal together and reviewed the full report.
 
 \section{Conclusion}
 
-Compact encoders trained on a laptop CPU match published base-model results on UNFAIR-ToS, and the whole
-pipeline can be rebuilt and re-scored in minutes. The headline number, however, overstates how well unfair clauses
-are found. The ``none'' label inflates micro-F1 by about 17 points; the cheapest baseline is statistically
-indistinguishable from the transformers on this test set; the models over-fit in a way that F1-based selection hides;
-and thresholds tuned on a handful of positives do much of the work. Most importantly, the models learned how
-unfair clauses were \emph{phrased} rather than what makes them unfair: they miss almost all keyword-free
-paraphrases, and on current ToS they miss arbitration machinery, AI-output disclaimers and AI-training clauses.
-Part of that blind spot comes from the label taxonomy itself, which no amount of model capacity will fix.
+We conclude that small encoders trained on a laptop CPU can match the published base-model results on UNFAIR-ToS,
+and the whole pipeline can be rebuilt and re-scored in minutes. However, the headline number makes the models look
+better at finding unfair clauses than they are. First, the ``none'' label adds around 17 points to micro-F1. Second,
+the cheapest baseline cannot be separated statistically from the transformers on this test set. Third, the models
+over-fit in a way that F1-based selection hides. Fourth, thresholds tuned on a few positives do a lot of the work.
+The most important finding is that the models learned how unfair clauses were \emph{phrased}, and not what makes them
+unfair. They miss almost all paraphrases without keywords, and on current ToS they miss arbitration machinery,
+AI-output disclaimers and AI-training clauses. Part of this blind spot comes from the label set itself, and a bigger
+model will not fix it.
 
-The lessons we take away are to report strict metrics and confidence intervals rather than accuracy, to normalise
-input to the training format, and to evaluate on text from outside the benchmark's time period. The natural next
-steps are the out-of-time ToS-2026 set with two independent annotators and Cohen's $\kappa$
-\citep{cohen1960kappa}, which our pipeline already supports, training data that includes keyword-free paraphrases,
-and an explicit ``other unfair'' category for clauses the 2019 taxonomy cannot express.
+Our main lesson is that one should report strict metrics and confidence intervals instead of accuracy, normalise the
+input to the training format, and test on text from outside the benchmark's time period. We leave three next steps.
+First is the out-of-time ToS-2026 set with two independent annotators and Cohen's $\kappa$
+\citep{cohen1960kappa}, which our pipeline already supports. Second is training data that includes paraphrases
+without keywords. Third is a separate ``other unfair'' category for clauses that the 2019 label set cannot express. Both the results
+will be useful: if the models improve, the gap was in the data, and if they do not, the gap is in the label set.
 
 \section*{Limitations}
 
-\textbf{Small test set.} Several labels have 7--16 test positives, so per-label scores and model comparisons have
-wide intervals; we report them but caution against reading small differences as real. \textbf{Single seed, no search.}
-Each model was trained once with one seed and without hyperparameter search, because CPU training is slow; results
-could move by a point or two with other seeds. \textbf{No gold labels for 2026.} The real-world analysis covers three
-documents, selects sentences by regex and relies on our own reading; it is evidence of blind spots, not an accuracy
-estimate. The planned ToS-2026 annotation with two annotators was not completed. \textbf{Small probe set.} Eight
-probes per type support qualitative conclusions only, and we wrote them ourselves. \textbf{Scope.} English only,
-sentence-level only (some unfairness only appears across sentences), and the categories follow EU consumer law, so
-``unfair'' means \emph{potentially} unfair under that framework, not unenforceable in any particular jurisdiction
-such as Canada.
+\textbf{Small test set.} Several labels have only 7--16 test positives, so the per-label scores and the model
+comparisons have wide intervals. We report them, but small differences should not be read as real.
+\textbf{Single seed, no search.} Every model was trained once, with one seed and without a hyperparameter search,
+because CPU training is slow. The results could change by a point or two with other seeds.
+\textbf{No gold labels for 2026.} The real-world check covers only three documents, selects sentences with a regex,
+and depends on our own reading. So it shows blind spots, but it is not an accuracy estimate. The planned ToS-2026
+annotation with two annotators was not completed.
+\textbf{Small probe set.} Eight probes of each type support only qualitative conclusions, and we wrote them ourselves.
+\textbf{Scope.} The work is English only and sentence-level only (some unfairness only shows up across sentences).
+The categories also follow EU consumer law, so ``unfair'' means \emph{potentially} unfair under that law, and not
+unenforceable in a specific country such as Canada.
 
 \section*{Ethics Statement}
 
-\textbf{Intended use.} The system is a reading aid that points users to sentences worth reading carefully. It is
-not legal advice. Its most serious risk is false reassurance: an unflagged sentence is not a safe sentence, and
-\S\ref{sec:results} shows that whole families of clauses go undetected. Any user-facing tool built on it should say
-so prominently.
+\textbf{Intended use.} The system is a reading aid that points users to sentences they should read carefully. It is
+not legal advice. Its biggest risk is false reassurance: a sentence that is not flagged is not a safe sentence, and as
+seen in \S\ref{sec:results}, whole families of clauses are not detected. Any tool for users that is built on it
+should say this clearly.
 
-\textbf{Data and licences.} UNFAIR-ToS is distributed through LexGLUE under a CC BY 4.0 licence and contains
-publicly available ToS, not personal data. Legal-BERT-small is released under CC BY-SA 4.0 and DistilRoBERTa
-under Apache 2.0; we use all of them for research, consistent with their terms. The three current ToS were read for
-analysis only; we keep them locally and do not redistribute their full text.
+\textbf{Data and licences.} UNFAIR-ToS is shared through LexGLUE under a CC BY 4.0 licence, and it contains public
+ToS, not personal data. Legal-BERT-small is released under CC BY-SA 4.0 and DistilRoBERTa under Apache 2.0. We use
+all of them for research, which matches their terms. The three current ToS were read only for analysis. We keep them
+locally and do not share their full text.
 
-\textbf{Bias and representativeness.} The training data covers 50 mostly US-based platforms from 2006--2016 and
-reflects the judgements of a small group of annotators under EU law. Clauses typical of other jurisdictions, sectors
-or later years are under-represented, as our results show.
+\textbf{Bias and representativeness.} The training data covers 50 platforms, mostly based in the US, from 2006--2016,
+and it reflects the judgement of a small group of annotators under EU law. Clauses that are common in other
+countries, other sectors or later years are under-represented, as seen in our results.
 
-\textbf{Compute.} All training used a laptop CPU: about 2.7 hours for the two reported models, plus
+\textbf{Compute.} All training was done on a laptop CPU: around 2.7 hours for the two reported models, plus
 \fasttrainmin{} minutes for the one-hour profile. No GPU or large language model was used to build the classifier.
 
-\textbf{Use of AI assistants.} % TODO(Group 25): confirm this matches what you did and the course's AI-use policy.
-An AI coding assistant was used to help write and debug parts of the code and to draft parts of this report. All
-experiments were run by us, and we checked every reported number against the generated result files.
+\section*{Use of AI Tools}
+
+% TODO(Group 25): check this matches what you did and the course's AI-use policy before submitting.
+We used an AI coding assistant (Claude, by Anthropic) during this project. It was used to help write and debug
+parts of the code, to set up the Docker image and the run scripts, and to draft this report and then rewrite it in
+simpler English. The classifier itself does not use any large language model: it is only the fine-tuned encoders and
+baselines described above. All experiments were run by us on our own laptop, and we checked every number in this
+report against the result files that the code generates.
 
 \bibliography{references}  % acl.sty already sets \bibliographystyle{acl_natbib}
 
