@@ -57,6 +57,9 @@ def main():
     ap.add_argument("--limit", type=int, default=0, help="subsample train (smoke tests)")
     ap.add_argument("--threads", type=int, default=0)
     ap.add_argument("--tag", default="")
+    ap.add_argument("--no-train-eval", action="store_true",
+                    help="skip re-scoring the whole train set each epoch (saves ~20%% time; "
+                         "train-side curves are then left empty)")
     args = ap.parse_args()
 
     if args.threads:
@@ -107,12 +110,16 @@ def main():
                 print(f"  ep{ep} step {b} loss {loss.item():.4f}  ({time.time()-t0:.0f}s)", flush=True)
 
         # Per-epoch train vs dev diagnostics (overfitting check).
-        tr_p = predict_probs(model, tok, tr_x, args.max_len)
         dv_p = predict_probs(model, tok, dv_x, args.max_len)
-        tr_m, dv_m = all_metrics(tr_y, tr_p >= .5), all_metrics(dv_y, dv_p >= .5)
+        dv_m = all_metrics(dv_y, dv_p >= .5)
+        if args.no_train_eval:
+            tr_loss, tr_m = None, {"strict_macro_f1": None, "strict_micro_f1": None}
+        else:
+            tr_p = predict_probs(model, tok, tr_x, args.max_len)
+            tr_loss, tr_m = bce_from_probs(tr_p, tr_y, loss_fn), all_metrics(tr_y, tr_p >= .5)
         rec = {
             "epoch": ep, "train_loss_running": run / (b + 1),
-            "train_loss": bce_from_probs(tr_p, tr_y, loss_fn),
+            "train_loss": tr_loss,
             "dev_loss": bce_from_probs(dv_p, dv_y, loss_fn),
             "train_strict_macro_f1": tr_m["strict_macro_f1"], "dev_strict_macro_f1": dv_m["strict_macro_f1"],
             "train_strict_micro_f1": tr_m["strict_micro_f1"], "dev_strict_micro_f1": dv_m["strict_micro_f1"],
@@ -141,7 +148,9 @@ def main():
     out = MODELS / name
     model.save_pretrained(out); tok.save_pretrained(out)
     json.dump({"thresholds": th.tolist(), "max_len": args.max_len}, open(out / "thresholds.json", "w"))
-    print("saved", out)
+    te = all_metrics(sets["test"][1], probs["test"] >= th)
+    print("TEST " + json.dumps({k: round(v, 4) for k, v in te.items() if not isinstance(v, list)}))
+    print(f"saved {out}  (total {(time.time()-t0)/60:.1f} min)")
 
 
 if __name__ == "__main__":

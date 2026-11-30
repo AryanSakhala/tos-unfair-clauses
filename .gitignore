@@ -2,3 +2,11 @@
 models/
 __pycache__/
 data/tos2026/raw/*.txt
+report/*.pdf
+report/*.aux
+report/*.bbl
+report/*.blg
+report/*.log
+results/logs/fast.log
+report/submission/
+submission/

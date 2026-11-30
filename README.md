@@ -7,6 +7,7 @@ encoders (Legal-BERT-small 35M, DistilRoBERTa 82M) and classical baselines. Ever
 laptop CPU, with or without Docker.
 
 - **Results and interpretation:** [FINDINGS.md](FINDINGS.md) (the "accuracy hides the problem" deep dive)
+- **Project report (ACL format):** [report/](report/) (`main.tex`, see [report/README.md](report/README.md) to build the PDF)
 - **Auto-generated tables and figures:** [results/analysis.md](results/analysis.md), [results/real_world.md](results/real_world.md)
 
 ## Results at a glance (UNFAIR-ToS test, CPU-trained)
@@ -66,8 +67,13 @@ docker compose run --rm tos eval
 | `predict --text/--file` | flags any text (put files in `data/tos2026/raw/`, which is mounted) | seconds |
 | `eval` | scores shipped models + baselines on UNFAIR-ToS, probes, ToS-2026 and raw ToS, and regenerates `results/` | ~15 min |
 | `tos2026 prepare/agree/finalize` | annotation workflow (see `data/tos2026/README.md`) | – |
-| `all` | **retrains** everything from scratch | ~2.5 h |
+| `fast` | **retrains** Legal-BERT-small on the full data within the course's 1-hour limit (baselines + 4 epochs), saved as `legalbert-small-fast`; prints test metrics | ~48 min (measured; test strict mF1 0.78) |
+| `all` | **retrains** everything from scratch (both models, all diagnostics) | ~2.5 h |
 | `quick` | 8-minute training smoke test, saved as `legalbert-small-quick` | ~8 min |
+
+**Time budget (course limit: 1 hour on a modest laptop, no GPU).** Reproducing every reported number
+needs no training: `eval` re-scores the shipped weights in ~15 min. To retrain from scratch inside
+the limit, use `fast`. `all` reproduces both full training runs exactly but takes ~2.5 h on CPU.
 
 ## Run locally (no Docker)
 ```bash

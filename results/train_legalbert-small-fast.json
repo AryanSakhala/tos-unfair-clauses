@@ -1,0 +1,78 @@
+{
+  "model": "nlpaueb/legal-bert-small-uncased",
+  "args": {
+    "model": "legalbert-small",
+    "epochs": 4,
+    "bs": 16,
+    "lr": 5e-05,
+    "max_len": 128,
+    "pos_weight_cap": 30.0,
+    "seed": 42,
+    "limit": 0,
+    "threads": 0,
+    "tag": "fast",
+    "no_train_eval": true
+  },
+  "best_epoch": 4,
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss_running": 0.5825131352280262,
+      "train_loss": null,
+      "dev_loss": 0.3013172447681427,
+      "train_strict_macro_f1": null,
+      "dev_strict_macro_f1": 0.44304421364997315,
+      "train_strict_micro_f1": null,
+      "dev_strict_micro_f1": 0.459613196814562,
+      "elapsed_s": 652.0636069774628,
+      "best": true
+    },
+    {
+      "epoch": 2,
+      "train_loss_running": 0.2827989736765709,
+      "train_loss": null,
+      "dev_loss": 0.21539245545864105,
+      "train_strict_macro_f1": null,
+      "dev_strict_macro_f1": 0.4877571405481711,
+      "train_strict_micro_f1": null,
+      "dev_strict_micro_f1": 0.492622020431328,
+      "elapsed_s": 1308.237263917923,
+      "best": true
+    },
+    {
+      "epoch": 3,
+      "train_loss_running": 0.1726281867131074,
+      "train_loss": null,
+      "dev_loss": 0.20853807032108307,
+      "train_strict_macro_f1": null,
+      "dev_strict_macro_f1": 0.5176279743870854,
+      "train_strict_micro_f1": null,
+      "dev_strict_micro_f1": 0.5246690734055355,
+      "elapsed_s": 1993.750699520111,
+      "best": true
+    },
+    {
+      "epoch": 4,
+      "train_loss_running": 0.10712084818276109,
+      "train_loss": null,
+      "dev_loss": 0.23116986453533173,
+      "train_strict_macro_f1": null,
+      "dev_strict_macro_f1": 0.6198044486579596,
+      "train_strict_micro_f1": null,
+      "dev_strict_micro_f1": 0.6079545454545454,
+      "elapsed_s": 2640.0142641067505,
+      "best": true
+    }
+  ],
+  "thresholds": [
+    0.9000000000000001,
+    0.9500000000000001,
+    0.9500000000000001,
+    0.8500000000000001,
+    0.9500000000000001,
+    0.55,
+    0.6500000000000001,
+    0.9500000000000001
+  ],
+  "train_seconds": 2776.4121096134186
+}

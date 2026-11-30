@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # Single entry point for local runs and the Docker image.
 #   all        baselines + both transformers + analysis (≈2–3 h on a laptop CPU)
+#   fast       full-data retrain that fits the course's 1-hour limit: baselines + Legal-BERT-small
+#              (4 epochs, no per-epoch train-set scoring), saved as legalbert-small-fast (≈45 min CPU)
 #   quick      smoke test: baselines + 1 epoch of Legal-BERT-small on 800 sentences + analysis (≈8 min)
 #   baselines | train <model> [args] | rescore | analyze | realworld | predict [args] | tos2026 <prepare|agree|finalize>
 set -euo pipefail
@@ -16,6 +18,9 @@ case "$cmd" in
     $PY train.py --model distilroberta  --epochs "${DISTILROBERTA_EPOCHS:-4}" --lr 3e-5
     $PY analysis.py
     if ls ../data/tos2026/raw/*.txt >/dev/null 2>&1; then $PY real_world.py; fi ;;
+  fast)
+    $PY run_baselines.py
+    $PY train.py --model legalbert-small --epochs 4 --lr 5e-5 --no-train-eval --tag fast ;;
   quick)
     $PY train.py --model legalbert-small --epochs 1 --limit 800 --lr 5e-5 --tag quick ;;
   eval)
