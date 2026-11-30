@@ -420,9 +420,18 @@ model in Table~\ref{tab:main}.
 
 \section{Individual contribution}
 
-% TODO(Group 25): replace with an accurate statement of who did what. The template asks for this explicitly.
-\textbf{Aryan Sakhala:} [TODO: e.g.\ training and evaluation pipeline, Docker packaging, real-world analysis, report sections].
-\textbf{Pavan Suresh:} [TODO: e.g.\ baselines, probe design, ToS-2026 collection and annotation, report sections].
+\textbf{Aryan Sakhala} worked on the system itself. First is the system design and the modular code
+(data loading, metrics, baselines, training, analysis and prediction). Second is the Docker image and the run
+scripts, so that the project can be reproduced on a laptop. Third is model training, which covers fine-tuning
+Legal-BERT-small and DistilRoBERTa and the one-hour \texttt{fast} profile. Fourth is the results and the validation,
+which covers the test evaluation, bootstrap intervals, over-fitting curves, threshold and leakage checks, probes and
+the real-world check on 2026 ToS.
+
+\textbf{Pavan Suresh} worked on the research side. First is the research on the reference papers, which covers
+CLAUDETTE, LexGLUE, Legal-BERT and the related work that this project builds on. Second is the paper writing, which
+covers the structure and the text of this report. Third is the model variation, which covers the choice of encoders
+and baselines to compare, such as legal pre-training against general pre-training and model size.
+
 Both members wrote the proposal together and reviewed the full report.
 
 \section{Conclusion}
